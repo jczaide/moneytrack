@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FinanceDesk — Personal Finance Dashboard</title>
+<style>
+/* ============================================================
+   SECTION 1: CSS VARIABLES & RESET
+   ============================================================ */
+:root {
+  --bg:#f4f6fb;
+  --surface:#ffffff;
+  --surface2:#f8f9fc;
+  --border:#e4e7ef;
+  --text:#1c1e2b;
+  --text2:#4a4e6a;
+  --text3:#9298b0;
+  --primary:#2d3a8c;
+  --primary-h:#1e2a6e;
+  --accent:#4361ee;
+  --accent-h:#3451d1;
+  --green:#16a34a;
+  --green-l:#dcfce7;
+  --red:#dc2626;
+  --red-l:#fee2e2;
+  --orange:#ea580c;
+  --orange-l:#ffedd5;
+  --purple:#7c3aed;
+  --purple-l:#ede9fe;
+  --yellow:#ca8a04;
+  --yellow-l:#fef9c3;
+  --blue-l:#dbeafe;
+  --shadow:0 1px 4px rgba(44,58,140,0.07);
+  --shadow2:0 4px 24px rgba(44,58,140,0.13);
+  --radius:12px;
+  --radius-s:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+button{font-family:inherit;}
+input,select,textarea{font-family:inherit;}
+
+/* ============================================================
+   SECTION 2: AUTH SCREEN
+   ============================================================ */
+#authScreen {
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#1e2a6e 0%,#2d3a8c 50%,#4361ee 100%);
+  padding:20px;
+}
+.auth-box {
+  background:#fff;border-radius:20px;padding:40px 36px;width:100%;max-width:420px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.25);
+}
+.auth-logo {
+  text-align:center;margin-bottom:28px;
+}
+.auth-logo .logo-mark {
+  width:56px;height:56px;background:linear-gradient(135deg,#2d3a8c,#4361ee);
+  border-radius:16px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:1.5rem;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:10px;
+}
+.auth-logo h1{font-size:1.4rem;font-weight:800;color:var(--primary);}
+.auth-logo p{font-size:0.78rem;color:var(--text3);}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:var(--radius-s);padding:4px;margin-bottom:22px;}
+.auth-tab{flex:1;padding:8px;border:none;border-radius:5px;font-size:0.82rem;font-weight:600;cursor:pointer;background:transparent;color:var(--text2);transition:all 0.2s;}
+.auth-tab.active{background:#fff;color:var(--primary);box-shadow:var(--shadow);}
+.auth-field{margin-bottom:14px;}
+.auth-field label{display:block;font-size:0.75rem;font-weight:700;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+.auth-field input{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-s);padding:10px 14px;font-size:0.88rem;color:var(--text);transition:border 0.2s;}
+.auth-field input:focus{outline:none;border-color:var(--accent);}
+.auth-btn{width:100%;padding:12px;background:linear-gradient(135deg,#2d3a8c,#4361ee);color:#fff;border:none;border-radius:var(--radius-s);font-size:0.9rem;font-weight:700;cursor:pointer;margin-top:6px;transition:opacity 0.2s;}
+.auth-btn:hover{opacity:0.9;}
+.auth-err{color:var(--red);font-size:0.78rem;margin-top:8px;text-align:center;min-height:18px;}
+.auth-users-list{margin-top:14px;border-top:1px solid var(--border);padding-top:14px;}
+.auth-users-list p{font-size:0.72rem;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;}
+.user-chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-l);color:var(--primary);border-radius:20px;padding:4px 12px;font-size:0.75rem;font-weight:700;margin:3px;cursor:pointer;transition:background 0.15s;}
+.user-chip:hover{background:#bcd0fa;}
+
+/* ============================================================
+   SECTION 3: APP SHELL / LAYOUT
+   ============================================================ */
+#appScreen{display:none;min-height:100vh;flex-direction:column;}
+#appScreen.visible{display:flex;}
+
+/* ============================================================
+   SECTION 4: HEADER
+   ============================================================ */
+.app-header {
+  background:linear-gradient(90deg,#1e2a6e 0%,#2d3a8c 60%,#4361ee 100%);
+  color:#fff;padding:0 24px;height:58px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:300;
+  box-shadow:0 2px 12px rgba(30,42,110,0.25);flex-shrink:0;
+}
+.header-brand{display:flex;align-items:center;gap:10px;}
+.header-brand .hlogo{width:32px;height:32px;background:rgba(255,255,255,0.18);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:900;letter-spacing:-1px;}
+.header-brand h1{font-size:1rem;font-weight:800;letter-spacing:0.2px;}
+.header-brand span{font-size:0.7rem;opacity:0.6;margin-left:4px;}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.month-sel{background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.22);color:#fff;padding:6px 10px;border-radius:6px;font-size:0.78rem;cursor:pointer;}
+.month-sel option{color:#1c1e2b;background:#fff;}
+.hbtn{padding:6px 14px;border:none;border-radius:6px;font-size:0.76rem;font-weight:700;cursor:pointer;letter-spacing:0.3px;transition:all 0.18s;}
+.hbtn-ghost{background:rgba(255,255,255,0.13);color:#fff;border:1px solid rgba(255,255,255,0.22);}
+.hbtn-ghost:hover{background:rgba(255,255,255,0.22);}
+.hbtn-white{background:#fff;color:var(--primary);}
+.hbtn-white:hover{background:#eef1fb;}
+.user-badge{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.13);border-radius:20px;padding:5px 12px 5px 8px;}
+.user-avatar{width:24px;height:24px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;color:#fff;}
+.user-name{font-size:0.76rem;font-weight:700;}
+
+/* ============================================================
+   SECTION 5: NAVIGATION TABS
+   ============================================================ */
+.app-nav{background:#fff;border-bottom:1px solid var(--border);padding:0 20px;display:flex;gap:2px;overflow-x:auto;flex-shrink:0;box-shadow:var(--shadow);}
+.nav-tab{padding:13px 16px;border:none;background:transparent;font-size:0.78rem;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.18s;}
+.nav-tab:hover{color:var(--accent);}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700;}
+
+/* ============================================================
+   SECTION 6: MAIN CONTENT AREA
+   ============================================================ */
+.app-main{flex:1;padding:22px 20px 60px;max-width:1440px;margin:0 auto;width:100%;}
+.tab-section{display:none;}
+.tab-section.active{display:block;}
+
+/* ============================================================
+   SECTION 7: CARDS
+   ============================================================ */
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px;}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--surface);}
+.card-head h3{font-size:0.86rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
+.ch-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.cd-blue{background:var(--accent);}
+.cd-green{background:var(--green);}
+.cd-red{background:var(--red);}
+.cd-orange{background:var(--orange);}
+.cd-purple{background:var(--purple);}
+.cd-yellow{background:var(--yellow);}
+.card-body{padding:16px 18px;}
+
+/* ============================================================
+   SECTION 8: GRID SYSTEM
+   ============================================================ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.mb18{margin-bottom:18px;}
+@media(max-width:1100px){.g5{grid-template-columns:repeat(3,1fr);}.g4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:768px){.g2,.g3{grid-template-columns:1fr;}.g4,.g5{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.g4,.g5{grid-template-columns:1fr;}}
+
+/* ============================================================
+   SECTION 9: KPI CARDS
+   ============================================================ */
+.kpi{background:var(--surface);border-radius:var(--radius);padding:16px 18px;border:1px solid var(--border);box-shadow:var(--shadow);border-top:3px solid var(--accent);}
+.kpi.kpi-green{border-top-color:var(--green);}
+.kpi.kpi-red{border-top-color:var(--red);}
+.kpi.kpi-orange{border-top-color:var(--orange);}
+.kpi.kpi-purple{border-top-color:var(--purple);}
+.kpi.kpi-yellow{border-top-color:var(--yellow);}
+.kpi-label{font-size:0.66rem;font-weight:700;text-transform:uppercase;letter-spacing:0.9px;color:var(--text3);}
+.kpi-val{font-size:1.45rem;font-weight:800;color:var(--text);margin:5px 0 3px;line-height:1;}
+.kpi-sub{font-size:0.68rem;color:var(--text3);}
+.kpi-val.neg{color:var(--red);}
+
+/* ============================================================
+   SECTION 10: DISTRIBUTION CARDS
+   ============================================================ */
+.dist-card{border-radius:var(--radius);padding:18px;border:1px solid var(--border);}
+.dc-green{background:#f0faf4;}
+.dc-blue{background:#f0f5ff;}
+.dc-orange{background:#fff8f0;}
+.dist-pct-badge{font-size:0.65rem;font-weight:800;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;}
+.dc-green .dist-pct-badge{background:#dcfce7;color:#15803d;}
+.dc-blue .dist-pct-badge{background:#dbeafe;color:#1d4ed8;}
+.dc-orange .dist-pct-badge{background:#ffedd5;color:#c2410c;}
+.dist-title{font-size:0.72rem;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.dist-amount{font-size:1.5rem;font-weight:900;color:var(--text);}
+.dist-rem{font-size:0.78rem;margin-top:5px;font-weight:600;}
+.rem-pos{color:var(--green);}
+.rem-neg{color:var(--red);}
+.dist-pct-input{font-size:0.85rem;font-weight:700;width:60px;border:1.5px solid var(--border);border-radius:5px;padding:3px 7px;margin-left:4px;text-align:center;}
+.dist-pct-input:focus{outline:none;border-color:var(--accent);}
+
+/* ============================================================
+   SECTION 11: PROGRESS BARS
+   ============================================================ */
+.prog-track{height:7px;background:#e9ecf5;border-radius:4px;overflow:hidden;margin-top:9px;}
+.prog-fill{height:100%;border-radius:4px;transition:width 0.5s ease;}
+.pf-green{background:var(--green);}
+.pf-blue{background:var(--accent);}
+.pf-orange{background:var(--orange);}
+.pf-red{background:var(--red);}
+.pf-purple{background:var(--purple);}
+
+/* ============================================================
+   SECTION 12: TABLES
+   ============================================================ */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+thead th{background:var(--surface2);padding:9px 12px;text-align:left;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--text2);border-bottom:2px solid var(--border);}
+thead th:first-child{border-radius:6px 0 0 0;}
+thead th:last-child{border-radius:0 6px 0 0;}
+tbody tr{border-bottom:1px solid #f0f2f8;transition:background 0.1s;}
+tbody tr:hover{background:#f7f8fc;}
+tbody td{padding:9px 12px;vertical-align:middle;}
+tfoot td{padding:9px 12px;font-weight:800;background:var(--surface2);border-top:2px solid var(--border);font-size:0.82rem;}
+
+/* ============================================================
+   SECTION 13: BADGES
+   ============================================================ */
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:0.67rem;font-weight:700;letter-spacing:0.3px;}
+.badge-blue{background:var(--blue-l);color:#1d4ed8;}
+.badge-green{background:var(--green-l);color:#15803d;}
+.badge-red{background:var(--red-l);color:#b91c1c;}
+.badge-orange{background:var(--orange-l);color:#c2410c;}
+.badge-purple{background:var(--purple-l);color:#6d28d9;}
+.badge-gray{background:#f0f2f8;color:#4a4e6a;}
+.badge-yellow{background:var(--yellow-l);color:#a16207;}
+
+/* ============================================================
+   SECTION 14: FORM STYLES
+   ============================================================ */
+.form-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.form-group{display:flex;flex-direction:column;flex:1;min-width:90px;}
+.form-group label{font-size:0.68rem;font-weight:700;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;}
+.form-group input,.form-group select,.form-group textarea{border:1.5px solid var(--border);border-radius:var(--radius-s);padding:8px 11px;font-size:0.82rem;color:var(--text);background:#fff;transition:border 0.18s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent);}
+.fadd{background:var(--primary);color:#fff;border:none;border-radius:var(--radius-s);padding:8px 18px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;align-self:flex-end;transition:background 0.18s;}
+.fadd:hover{background:var(--primary-h);}
+
+/* ============================================================
+   SECTION 15: ACTION BUTTONS IN TABLE
+   ============================================================ */
+.act-btn{background:none;border:none;cursor:pointer;padding:4px 7px;border-radius:5px;font-size:0.75rem;font-weight:600;transition:all 0.15s;}
+.act-edit{color:var(--accent);}
+.act-edit:hover{background:var(--blue-l);}
+.act-del{color:var(--red);}
+.act-del:hover{background:var(--red-l);}
+.act-save{color:var(--green);}
+.act-save:hover{background:var(--green-l);}
+.act-cancel{color:var(--text3);}
+.act-cancel:hover{background:#f0f2f8;}
+
+/* ============================================================
+   SECTION 16: INLINE EDIT INPUTS
+   ============================================================ */
+.ie-input{border:1.5px solid var(--accent);border-radius:5px;padding:4px 8px;font-size:0.82rem;width:100%;max-width:150px;background:#fff;}
+.ie-select{border:1.5px solid var(--accent);border-radius:5px;padding:4px 8px;font-size:0.75rem;background:#fff;cursor:pointer;}
+
+/* ============================================================
+   SECTION 17: STATUS SELECT (BILLS & DEBT)
+   ============================================================ */
+.status-sel{border:none;border-radius:20px;font-size:0.72rem;font-weight:700;cursor:pointer;padding:3px 8px;}
+.ss-paid{background:var(--green-l);color:#15803d;}
+.ss-pending{background:var(--orange-l);color:#c2410c;}
+.ss-overdue{background:var(--red-l);color:#b91c1c;}
+
+/* ============================================================
+   SECTION 18: CONVERSION BAR
+   ============================================================ */
+.conv-bar{background:#fff;border:1px solid var(--border);border-radius:var(--radius-s);padding:10px 16px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:var(--shadow);}
+.conv-bar label{font-size:0.72rem;font-weight:700;color:var(--text2);white-space:nowrap;}
+.conv-bar input{border:1.5px solid var(--border);border-radius:5px;padding:6px 10px;font-size:0.82rem;width:110px;}
+.conv-bar input:focus{outline:none;border-color:var(--accent);}
+.conv-info{font-size:0.72rem;color:var(--text3);}
+
+/* ============================================================
+   SECTION 19: SALARY INPUT MODAL STYLE
+   ============================================================ */
+.salary-display{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.salary-val{font-size:1.6rem;font-weight:900;color:var(--primary);}
+.salary-edit-btn{padding:5px 14px;background:var(--blue-l);color:var(--accent);border:none;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;transition:background 0.15s;}
+.salary-edit-btn:hover{background:#bcd0fa;}
+.salary-input-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.salary-input-row input{border:2px solid var(--accent);border-radius:var(--radius-s);padding:9px 14px;font-size:1.1rem;font-weight:700;color:var(--primary);width:180px;}
+.salary-input-row input:focus{outline:none;}
+.salary-input-row button{padding:9px 16px;border:none;border-radius:var(--radius-s);font-size:0.82rem;font-weight:700;cursor:pointer;}
+.s-confirm{background:var(--green);color:#fff;}
+.s-cancel{background:#f0f2f8;color:var(--text2);}
+
+/* ============================================================
+   SECTION 20: GOAL ITEMS
+   ============================================================ */
+.goal-item{background:var(--surface2);border-radius:var(--radius-s);padding:14px;margin-bottom:10px;border:1px solid var(--border);}
+.goal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.goal-name{font-size:0.86rem;font-weight:700;}
+.goal-meta{font-size:0.72rem;color:var(--text3);margin-top:3px;}
+.goal-actions{display:flex;gap:4px;}
+
+/* ============================================================
+   SECTION 21: NOTES TAB
+   ============================================================ */
+.note-item{background:var(--surface2);border-radius:var(--radius-s);padding:14px;margin-bottom:10px;border-left:4px solid var(--accent);border:1px solid var(--border);border-left:4px solid var(--accent);}
+.note-item.note-reminder{border-left-color:var(--yellow);}
+.note-item.note-expense{border-left-color:var(--orange);}
+.note-item.note-general{border-left-color:var(--purple);}
+.note-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.note-title{font-size:0.85rem;font-weight:700;}
+.note-date{font-size:0.7rem;color:var(--text3);}
+.note-body{font-size:0.8rem;color:var(--text2);line-height:1.6;}
+.note-amount{font-size:0.78rem;font-weight:700;color:var(--orange);margin-top:5px;}
+.note-location{font-size:0.72rem;color:var(--text3);margin-top:3px;}
+
+/* ============================================================
+   SECTION 22: ACCOUNTS / WALLETS
+   ============================================================ */
+.wallet-card{background:var(--surface);border-radius:var(--radius);padding:16px;border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;}
+.wallet-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;flex-shrink:0;}
+.wallet-info{flex:1;}
+.wallet-name{font-size:0.85rem;font-weight:700;}
+.wallet-type{font-size:0.68rem;color:var(--text3);}
+.wallet-amount{font-size:1.1rem;font-weight:800;color:var(--primary);margin-top:2px;}
+.wallet-actions{display:flex;gap:4px;}
+
+/* ============================================================
+   SECTION 23: MODAL (OVERLAY EDIT)
+   ============================================================ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(28,30,43,0.5);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:var(--radius);padding:26px;width:100%;max-width:460px;box-shadow:var(--shadow2);}
+.modal h3{font-size:1rem;font-weight:800;color:var(--primary);margin-bottom:18px;}
+.modal .form-row{margin-top:0;padding-top:0;border-top:none;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+.mbtn{padding:9px 20px;border:none;border-radius:var(--radius-s);font-size:0.82rem;font-weight:700;cursor:pointer;transition:all 0.18s;}
+.mbtn-primary{background:var(--primary);color:#fff;}
+.mbtn-primary:hover{background:var(--primary-h);}
+.mbtn-cancel{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+
+/* ============================================================
+   SECTION 24: TOAST NOTIFICATION
+   ============================================================ */
+#toast{position:fixed;bottom:22px;right:22px;background:#1c1e2b;color:#fff;padding:11px 20px;border-radius:var(--radius);font-size:0.8rem;font-weight:600;box-shadow:var(--shadow2);transform:translateY(60px);opacity:0;transition:all 0.3s ease;z-index:9999;max-width:300px;pointer-events:none;}
+#toast.show{transform:translateY(0);opacity:1;}
+
+/* ============================================================
+   SECTION 25: MISC UTILITIES
+   ============================================================ */
+.section-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:10px;}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.text-right{text-align:right;}
+.fw700{font-weight:700;}
+.fw800{font-weight:800;}
+.color-green{color:var(--green);}
+.color-red{color:var(--red);}
+.color-orange{color:var(--orange);}
+.small{font-size:0.72rem;color:var(--text3);}
+.comp-month-badge{font-size:0.65rem;font-weight:700;background:var(--blue-l);color:var(--primary);padding:2px 8px;border-radius:10px;}
+
+/* ============================================================
+   SECTION 26: RESPONSIVE
+   ============================================================ */
+@media(max-width:600px){
+  .app-header{padding:0 12px;}
+  .app-main{padding:14px 10px 50px;}
+  .card-body{padding:12px 12px;}
+  .card-head{padding:11px 12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     SECTION 27: AUTH SCREEN HTML
+     ============================================================ -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="logo-mark">FD</div>
+      <h1>FinanceDesk</h1>
+      <p>Personal Budget &amp; Cash Flow Tracker</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTabBtn" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="signupTabBtn" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="auth-field">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username"/>
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password"/>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Sign In</button>
+      <div class="auth-err" id="loginErr"></div>
+      <div class="auth-users-list" id="savedUsersList"></div>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupForm" style="display:none;">
+      <div class="auth-field">
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="Your full name"/>
+      </div>
+      <div class="auth-field">
+        <label>Username</label>
+        <input type="text" id="signupUser" placeholder="Choose a username"/>
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="signupPass" placeholder="Create a password (min 4 chars)"/>
+      </div>
+      <button class="auth-btn" onclick="doSignup()">Create Account</button>
+      <div class="auth-err" id="signupErr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SECTION 28: APP SCREEN HTML
+     ============================================================ -->
+<div id="appScreen">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-brand">
+      <div class="hlogo">FD</div>
+      <h1>FinanceDesk <span>Dashboard</span></h1>
+    </div>
+    <div class="header-right">
+      <select class="month-sel" id="monthSel" onchange="switchMonth()">
+        <option>January</option><option>February</option><option>March</option>
+        <option>April</option><option>May</option><option>June</option>
+        <option>July</option><option>August</option><option>September</option>
+        <option>October</option><option>November</option><option>December</option>
+      </select>
+      <button class="hbtn hbtn-ghost" onclick="saveAll()">Save</button>
+      <button class="hbtn hbtn-ghost" onclick="resetMonth()">Reset</button>
+      <div class="user-badge">
+        <div class="user-avatar" id="headerAvatar">U</div>
+        <span class="user-name" id="headerUser">User</span>
+      </div>
+      <button class="hbtn hbtn-ghost" onclick="openProfile()">Profile</button>
+      <button class="hbtn hbtn-white" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="app-nav">
+    <button class="nav-tab active" onclick="showTab('overview',this)">Overview</button>
+    <button class="nav-tab" onclick="showTab('budget',this)">Budget</button>
+    <button class="nav-tab" onclick="showTab('expenses',this)">Expenses</button>
+    <button class="nav-tab" onclick="showTab('collections',this)">Collections</button>
+    <button class="nav-tab" onclick="showTab('bills',this)">Bills</button>
+    <button class="nav-tab" onclick="showTab('goals',this)">Goals</button>
+    <button class="nav-tab" onclick="showTab('accounts',this)">Accounts</button>
+    <button class="nav-tab" onclick="showTab('networth',this)">Net Worth</button>
+    <button class="nav-tab" onclick="showTab('comparison',this)">Monthly View</button>
+    <button class="nav-tab" onclick="showTab('notes',this)">Notes</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="app-main">
+
+    <!-- ========================================================
+         SECTION 29: OVERVIEW TAB
+         ======================================================== -->
+    <div id="tab-overview" class="tab-section active">
+
+      <!-- CONVERSION BAR -->
+      <div class="conv-bar">
+        <label>NTD to PHP Rate:</label>
+        <input type="number" id="ntdRate" value="1.72" step="0.01" oninput="onRateChange()"/>
+        <span class="conv-info">1 NTD = <strong id="rateDisplay">1.72</strong> PHP &nbsp;|&nbsp; Update daily for accurate conversion</span>
+      </div>
+
+      <!-- KPI ROW -->
+      <div class="g5 mb18">
+        <div class="kpi"><div class="kpi-label">Monthly Salary</div><div class="kpi-val" id="ov-salary">NT$0</div><div class="kpi-sub">Gross Income</div></div>
+        <div class="kpi kpi-green"><div class="kpi-label">Receivables</div><div class="kpi-val" id="ov-recv">NT$0</div><div class="kpi-sub">Pending Collection</div></div>
+        <div class="kpi kpi-orange"><div class="kpi-label">Total Available</div><div class="kpi-val" id="ov-avail">NT$0</div><div class="kpi-sub">Salary + Receivables</div></div>
+        <div class="kpi kpi-red"><div class="kpi-label">Total Expenses</div><div class="kpi-val" id="ov-exp">NT$0</div><div class="kpi-sub">Allocated</div></div>
+        <div class="kpi kpi-purple"><div class="kpi-label">Remaining</div><div class="kpi-val" id="ov-rem">NT$0</div><div class="kpi-sub">After Allocations</div></div>
+      </div>
+
+      <!-- CASH FLOW + ANALYSIS -->
+      <div class="g2 mb18">
+        <div class="card">
+          <div class="card-head"><h3><span class="ch-dot cd-blue"></span>Cash Flow Summary</h3></div>
+          <div class="card-body">
+            <table><tbody id="cashFlowBody"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3><span class="ch-dot cd-purple"></span>Budget Analysis</h3></div>
+          <div class="card-body" id="analysisBody"></div>
+        </div>
+      </div>
+
+      <!-- DISTRIBUTION OVERVIEW -->
+      <div class="g3 mb18">
+        <div class="dist-card dc-green">
+          <span class="dist-pct-badge" id="ov-b1-badge">50% SAVINGS &amp; FAMILY</span>
+          <div class="dist-title">Savings / Family / PHP Remittance</div>
+          <div class="dist-amount" id="ov-d1">NT$0</div>
+          <div class="dist-rem" id="ov-r1">Remaining: NT$0</div>
+          <div class="prog-track"><div class="prog-fill pf-green" id="ov-p1" style="width:0%"></div></div>
+        </div>
+        <div class="dist-card dc-blue">
+          <span class="dist-pct-badge" id="ov-b2-badge">30% FIXED NEEDS</span>
+          <div class="dist-title">Rent / Groceries / Utilities / Bills</div>
+          <div class="dist-amount" id="ov-d2">NT$0</div>
+          <div class="dist-rem" id="ov-r2">Remaining: NT$0</div>
+          <div class="prog-track"><div class="prog-fill pf-blue" id="ov-p2" style="width:0%"></div></div>
+        </div>
+        <div class="dist-card dc-orange">
+          <span class="dist-pct-badge" id="ov-b3-badge">20% RESERVE &amp; WANTS</span>
+          <div class="dist-title">Personal / Leisure / Travel / Buffer</div>
+          <div class="dist-amount" id="ov-d3">NT$0</div>
+          <div class="dist-rem" id="ov-r3">Remaining: NT$0</div>
+          <div class="prog-track"><div class="prog-fill pf-orange" id="ov-p3" style="width:0%"></div></div>
+        </div>
+      </div>
+
+    </div><!-- end overview -->
+
+    <!-- ========================================================
+         SECTION 30: BUDGET TAB
+         ======================================================== -->
+    <div id="tab-budget" class="tab-section">
+
+      <!-- SALARY EDITOR -->
+      <div class="card mb18">
+        <div class="card-head"><h3><span class="ch-dot cd-blue"></span>Monthly Salary</h3></div>
+        <div class="card-body">
+          <div id="salaryDisplayArea">
+            <div class="salary-display">
+              <div>
+                <div class="small">Current Salary (NTD)</div>
+                <div class="salary-val" id="salaryDisplay">NT$60,000</div>
+              </div>
+              <button class="salary-edit-btn" onclick="toggleSalaryEdit(true)">Edit Amount</button>
+            </div>
+          </div>
+          <div id="salaryEditArea" style="display:none;">
+            <div class="small" style="margin-bottom:6px;">Enter new salary (NTD) — type the full amount</div>
+            <div class="salary-input-row">
+              <input type="number" id="salaryInput" placeholder="e.g. 60000" min="0"/>
+              <button class="s-confirm" onclick="confirmSalary()">Confirm</button>
+              <button class="s-cancel" onclick="toggleSalaryEdit(false)">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERCENTAGE EDITOR -->
+      <div class="card mb18">
+        <div class="card-head">
+          <h3><span class="ch-dot cd-green"></span>Budget Percentage Split</h3>
+          <span class="small" id="pctTotalDisplay">Total: 100%</span>
+        </div>
+        <div class="card-body">
+          <div class="g3">
+            <div class="dist-card dc-green">
+              <div class="dist-title">Savings &amp; Family %</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
+                <input class="dist-pct-input" type="number" id="pct1" value="50" min="0" max="100" oninput="onPctChange()"/>
+                <span style="font-size:0.85rem;font-weight:700;">%</span>
+              </div>
+              <div class="dist-amount" id="bd1" style="margin-top:8px;">NT$0</div>
+              <div class="dist-rem" id="bd1r">Remaining: NT$0</div>
+              <div class="prog-track"><div class="prog-fill pf-green" id="bdp1" style="width:0%"></div></div>
+            </div>
+            <div class="dist-card dc-blue">
+              <div class="dist-title">Fixed Needs %</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
+                <input class="dist-pct-input" type="number" id="pct2" value="30" min="0" max="100" oninput="onPctChange()"/>
+                <span style="font-size:0.85rem;font-weight:700;">%</span>
+              </div>
+              <div class="dist-amount" id="bd2" style="margin-top:8px;">NT$0</div>
+              <div class="dist-rem" id="bd2r">Remaining: NT$0</div>
+              <div class="prog-track"><div class="prog-fill pf-blue" id="bdp2" style="width:0%"></div></div>
+            </div>
+            <div class="dist-card dc-orange">
+              <div class="dist-title">Reserve &amp; Wants %</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
+                <input class="dist-pct-input" type="number" id="pct3" value="20" min="0" max="100" oninput="onPctChange()"/>
+                <span style="font-size:0.85rem;font-weight:700;">%</span>
+              </div>
+              <div class="dist-amount" id="bd3" style="margin-top:8px;">NT$0</div>
+              <div class="dist-rem" id="bd3r">Remaining: NT$0</div>
+              <div class="prog-track"><div class="prog-fill pf-orange" id="bdp3" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div id="pctWarning" style="color:var(--red);font-size:0.78rem;margin-top:10px;display:none;">
+            Percentages must add up to 100%. Please adjust.
+          </div>
+        </div>
+      </div>
+
+      <!-- BUDGET STATUS TABLE -->
+      <div class="card">
+        <div class="card-head"><h3><span class="ch-dot cd-orange"></span>Budget Category Status</h3></div>
+        <div class="card-body">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Category</th><th>Bucket</th><th>Budget</th><th>Used</th><th>Remaining</th><th>Status</th></tr></thead>
+              <tbody id="budgetStatusBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end budget -->
+
+    <!-- ========================================================
+         SECTION 31: EXPENSES TAB
+         ======================================================== -->
+    <div id="tab-expenses" class="tab-section">
+      <div class="g2">
+
+        <!-- EXPENSE SUMMARY -->
+        <div class="card">
+          <div class="card-head"><h3><span class="ch-dot cd-orange"></span>Expense Summary</h3></div>
+          <div class="card-body">
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Category</th><th>Amount</th><th>PHP Equiv</th><th>Bucket</th><th>Split</th><th>Action</th></tr></thead>
+                <tbody id="expBody"></tbody>
+                <tfoot><tr><td>Total</td><td id="expTotNTD">NT$0</td><td id="expTotPHP">PHP 0</td><td colspan="3"></td></tr></tfoot>
+              </table>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Category</label><input type="text" id="ecat" placeholder="e.g. APT"/></div>
+              <div class="form-group"><label>Amount</label><input type="number" id="ecost" placeholder="0"/></div>
+              <div class="form-group"><label>Currency</label>
+                <select id="ecurr"><option value="ntd">NTD</option><option value="php">PHP</option></select>
+              </div>
+              <div class="form-group"><label>Bucket</label>
+                <select id="ebucket">
+                  <option value="b1">Savings (B1)</option>
+                  <option value="b2">Needs (B2)</option>
+                  <option value="b3">Wants (B3)</option>
+                </select>
+              </div>
+              <div class="form-group"><label>B1 % Split</label><input type="number" id="esplit1" placeholder="e.g. 70" min="0" max="100" value="100"/></div>
+              <div class="form-group"><label>B2 % Split</label><input type="number" id="esplit2" placeholder="e.g. 30" min="0" max="100" value="0"/></div>
+              <div class="form-group"><label>B3 % Split</label><input type="number" id="esplit3" placeholder="e.g. 0" min="0" max="100" value="0"/></div>
+              <div style="display:flex;align-items:flex-end;"><button class="fadd" onclick="addExpense()">Add</button></div>
+            </div>
+            <div class="small" style="margin-top:8px;color:var(--text3);">Split % — distribute one expense across multiple buckets (must total 100)</div>
+          </div>
+        </div>
+
+        <!-- TRACKDOWN EXPENSES -->
+        <div class="card">
+          <div class="card-head"><h3><span class="ch-dot cd-red"></span>Trackdown Monthly Expenses</h3></div>
+          <div class="card-body">
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Description</th><th>From</th><th>Amount (NTD)</th><th>Bucket</th><th>Action</th></tr></thead>
+                <tbody id="trackBody"></tbody>
+                <tfoot><tr><td colspan="3">Total Spent</td><td id="trackTot">NT$0</td><td colspan="2"></td></tr></tfoot>
+              </table>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Date</label><input type="date" id="trdate"/></div>
+              <div class="form-group"><label>Description</label><input type="text" id="trdesc" placeholder="What was it?"/></div>
+              <div class="form-group"><label>From</label><input type="text" id="trfrom" placeholder="e.g. Grocery"/></div>
+              <div class="form-group"><label>Amount (NTD)</label><input type="number" id="tramount" placeholder="0"/></div>
+              <div class="form-group"><label>Bucket</label>
+                <select id="trbucket">
+                  <option value="b1">Savings (B1)</option>
+                  <option value="b2">Needs (B2)</option>
+                  <option value="b3">Wants (B3)</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:flex-end;"><button class="fadd" onclick="addTrack()">Add</button></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- end expenses -->
+
+    <!-- ========================================================
+         SECTION 32: COLLECTIONS TAB (Credit & Money Tracking)
+         ======================================================== -->
+    <div id="tab-collections" class="tab-section">
+      <div class="g2">
+
+        <!-- PENDING COLLECTION TABLE -->
+        <div class="card">
+          <div class="card-head"><h3><span class="ch-dot cd-red"></span>Pending Collection — Money Owed to Me</h3></div>
+          <div class="card-body">
+            <div class="conv-bar" style="margin-bottom:12px;">
+              <label>NTD Rate:</label>
+              <input type="number" id="ntdRate2" value="1.72" step="0.01" oninput="syncRate()"/>
+              <span class="conv-info">1 NTD = PHP <span id="rateDisplay2">1.72</span></span>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Amount</th><th>Currency</th><th>PHP Equiv</th><th>Period</th><th>Note</th><th>Action</th></tr></thead>
+                <tbody id="collBody"></tbody>
+                <tfoot><tr><td>Total</td><td id="collTotNTD">NT$0</td><td></td><td id="collTotPHP">PHP 0</td><td colspan="3"></td></tr></tfoot>
+              </table>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Name</label><input type="text" id="cname" placeholder="Person"/></div>
+              <div class="form-group"><label>Amount</label><input type="number" id="camount" placeholder="0"/></div>
+              <div class="form-group"><label>Currency</label>
+                <select id="ccurr"><option value="ntd">NTD</option><option value="php">PHP</option></select>
+              </div>
+              <div class="form-group"><label>Period</label><input type="text" id="cperiod" placeholder="e.g. AUG"/></div>
+              <div class="form-group"><label>Note</label><input type="text" id="cnote" placeholder="Optional"/></div>
+              <div style="display:flex;align-items:flex-end;"><button class="fadd" onclick="addColl()">Add</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEBT MONITORING -->
+        <div class="card">
+          <div class="card-head"><h3><span class="ch-dot cd-orange"></span>Debt Monitoring</h3></div>
+          <div class="card-body">
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Total Owed</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="debtBody"></tbody>
+                <tfoot><tr><td>Total</td><td id="debtTotOwed">NT$0</td><td id="debtTotPaid">NT$0</td><td id="debtTotBal">NT$0</td><td colspan="2"></td></tr></tfoot>
+              </table>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Name</label><input type="text" id="dname" placeholder="Name"/></div>
+              <div class="form-group"><label>Total Owed (NTD)</label><input type="number" id="dowed" placeholder="0"/></div>
+              <div class="form-group"><label>Paid So Far</label><input type="number" id="dpaid" placeholder="0" value="0"/></div>
+              <div class="form-group"><label>Status</label>
+                <select id="dstatus"><option value="pending">Pending</option><option value="partial">Partial</option><option value="paid">Paid</option></select>
+              </div>
+              <div style="display:flex;align-items:flex-end;"><button class="fadd" onclick="addDebt()">Add</button></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- end collections -->
+
+    <!-- ========================================================
+         SECTION 33: BILLS TAB
+         ======================================================== -->
+    <div id="tab-bills" class="tab-section">
+      <div class="card">
+        <div class="card-head"><h3><span class="ch-dot cd-blue"></span>Due Date Tracker</h3></div>
+        <div class="card-body">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Expense</th><th>Amount (NTD)</th><th>Due</th><th>Status</th><th>Note</th><th>Action</th></tr></thead>
+              <tbody id="billBody"></tbody>
+            </table>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Name</label><input type="text" id="bname" placeholder="e.g. Rent"/></div>
+            <div class="form-group"><label>Amount (NTD)</label><input type="number" id="bamount" placeholder="0"/></div>
+            <div class="form-group"><label>Due Date</label><input type="text" id="bdue" placeholder="e.g. 5th"/></div>
+            <div class="form-group"><label>Status</label>
+              <select id="bstatus"><option value="paid">Paid</option><option value="pending">Pending</option><option value="overdue">Overdue</option></select>
+            </div>
+            <div class="form-group"><label>Note</label><input type="text" id="bnote" placeholder="Optional"/></div>
+            <div style="display:flex;align-items:flex-end;"><button class="fadd" onclick="addBill()">Add</button></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- end bills -->
+
+    <!-- ========================================================
+         SECTION 34: GOALS TAB
+         ======================================================== -->
+    <div id="tab-goals" class="tab-section">
+      <div class="card">
+        <div class="card-head"><h3><span class="ch-dot cd-green"></span>Savings Goals</h3></div>
+        <div class="card-body">
+          <div id="goalsBody"></div>
+          <hr class="divider"/>
+          <div class="form-row" style="padding-top:0;border-top:none;">
+            <div class="form-group"><label>Goal Name</label><input type="text" id="glname" placeholder="e.g. Vacation Fund"/></div>
+            <div class="form-group"><label>Target (NTD)</label><input type="number" id="gltarget" placeholder="0"/></div>
+            <div class="form-group"><label>Saved (NTD)</label><input type="number" id="glsaved" placeholder="0" value="0"/></div>
+            <div style="display:flex;align-items:flex-end;"><button class="fadd" onclick="addGoal()">Add Goal</button></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- end goals -->
+
+    <!-- ========================================================
+         SECTION 35: ACCOUNTS TAB
+         ======================================================== -->
+    <div id="tab-accounts" class="tab-section">
+      <div class="card mb18">
+        <div class="card-head">
+          <h3><span class="ch-dot cd-blue"></span>Accounts &amp; Wallets</h3>
+          <span class="small" id="totalWalletDisplay">Total: NT$0</span>
+        </div>
+        <div class="card-body">
+          <div id="walletsGrid" class="g2 mb18"></div>
+          <hr class="divider"/>
+          <div class="form-row" style="padding-top:0;border-top:none;">
+            <div class="form-group"><label>Account Name</label><input type="text" id="wname" placeholder="e.g. BDO Bank"/></div>
+            <div class="form-group"><label>Type</label>
+              <select id="wtype">
+                <option value="bank">Bank Account</option>
+                <option value="ewallet">E-Wallet</option>
+                <option value="cash">Cash</option>
+                <option value="crypto">Crypto</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Balance (NTD)</label><input type="number" id="wbalance" placeholder="0"/></div>
+            <div class="form-group"><label>Currency</label>
+              <select id="wcurr"><option value="ntd">NTD</option><option value="php">PHP</option></select>
+            </div>
+            <div style="display:flex;align-items:flex-end;"><button class="fadd" onclick="addWallet()">Add</button></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- end accounts -->
+
+    <!-- ========================================================
+         SECTION 36: NET WORTH TAB
+         ======================================================== -->
+    <div id="tab-networth" class="tab-section">
+      <div class="g2">
+        <div class="card">
+          <div class="card-head"><h3><span class="ch-dot cd-green"></span>Net Worth Summary</h3></div>
+          <div class="card-body" id="nwSummary"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3><span class="ch-dot cd-blue"></span>Net Worth Inputs</h3></div>
+          <div class="card-body">
+            <div class="form-row" style="padding-top:0;border-top:none;flex-direction:column;gap:12px;">
+              <div class="form-group"><label>Cash On Hand (NTD)</label><input type="number" id="nwCash" value="10000" oninput="saveNW();renderNW()"/></div>
+              <div class="form-group"><label>Total Savings (NTD)</label><input type="number" id="nwSavings" value="25000" oninput="saveNW();renderNW()"/></div>
+              <div class="form-group"><label>Outstanding Debts I Owe (NTD)</label><input type="number" id="nwDebts" value="0" oninput="saveNW();renderNW()"/></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- end networth -->
+
+    <!-- ========================================================
+         SECTION 37: MONTHLY VIEW TAB
+         ======================================================== -->
+    <div id="tab-comparison" class="tab-section">
+      <div class="card">
+        <div class="card-head"><h3><span class="ch-dot cd-purple"></span>Month-by-Month Spending Comparison</h3></div>
+        <div class="card-body">
+          <div id="compTable"></div>
+        </div>
+      </div>
+    </div><!-- end comparison -->
+
+    <!-- ========================================================
+         SECTION 38: NOTES TAB
+         ======================================================== -->
+    <div id="tab-notes" class="tab-section">
+      <div class="card">
+        <div class="card-head"><h3><span class="ch-dot cd-yellow"></span>Notes &amp; Reminders</h3></div>
+        <div class="card-body">
+          <div id="notesBody"></div>
+          <hr class="divider"/>
+          <div class="form-row" style="padding-top:0;border-top:none;">
+            <div class="form-group"><label>Title / Subject</label><input type="text" id="ntitle" placeholder="Note title or reminder"/></div>
+            <div class="form-group"><label>Type</label>
+              <select id="ntype">
+                <option value="general">General Note</option>
+                <option value="reminder">Reminder</option>
+                <option value="expense">Expense Note</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Amount (optional)</label><input type="number" id="namount" placeholder="0"/></div>
+            <div class="form-group"><label>Where / Platform</label><input type="text" id="nlocation" placeholder="e.g. Shopee, BDO"/></div>
+            <div class="form-group" style="min-width:200px;"><label>Note / Details</label><textarea id="nbody" rows="2" placeholder="Write your note here..."></textarea></div>
+            <div style="display:flex;align-items:flex-end;"><button class="fadd" onclick="addNote()">Add Note</button></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- end notes -->
+
+  </div><!-- app-main -->
+</div><!-- app-screen -->
+
+<!-- MODAL (Edit) -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3 id="modalTitle">Edit Entry</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="mbtn mbtn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="mbtn mbtn-primary" onclick="saveModal()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   SECTION 39: CONSTANTS & HELPERS
+   ============================================================ */
+const MONTHS = ['January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+
+const WALLET_COLORS = {
+  bank:'#2d3a8c', ewallet:'#16a34a', cash:'#ea580c',
+  crypto:'#7c3aed', other:'#9298b0'
+};
+
+function fmtNTD(n){ return 'NT$'+Number(n||0).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function fmtPHP(n){ return 'PHP '+Number(n||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function toNTD(v,c){ return c==='php'? (v/ntdRate) : v; }
+function toPHP(v,c){ return c==='ntd'? (v*ntdRate) : v; }
+function today(){ return new Date().toISOString().split('T')[0]; }
+function remHtml(r,lbl){
+  if(r<0) return `${lbl}: <span class="rem-neg">-${fmtNTD(Math.abs(r))} EXCEEDED</span>`;
+  return `${lbl}: <span class="rem-pos">${fmtNTD(r)}</span>`;
+}
+
+/* ============================================================
+   SECTION 40: STATE VARIABLES
+   ============================================================ */
+let ntdRate = 1.72;
+let currentMonth = 'August';
+let currentUser = null;
+let state = {};
+let modalSaveFn = null;
+
+/* ============================================================
+   SECTION 41: USER AUTHENTICATION
+   ============================================================ */
+function getUsers(){ return JSON.parse(localStorage.getItem('fd_users')||'[]'); }
+function saveUsers(u){ localStorage.setItem('fd_users',JSON.stringify(u)); }
+
+function switchAuthTab(t){
+  document.getElementById('loginTabBtn').classList.toggle('active',t==='login');
+  document.getElementById('signupTabBtn').classList.toggle('active',t==='signup');
+  document.getElementById('loginForm').style.display = t==='login'?'block':'none';
+  document.getElementById('signupForm').style.display = t==='signup'?'block':'none';
+}
+
+function renderSavedUsers(){
+  const users = getUsers();
+  const el = document.getElementById('savedUsersList');
+  if(users.length===0){ el.innerHTML=''; return; }
+  el.innerHTML = `<p>Quick select:</p>`+users.map(u=>
+    `<span class="user-chip" onclick="quickLogin('${u.username}')">${u.username.charAt(0).toUpperCase()} ${u.username}</span>`
+  ).join('');
+}
+
+function quickLogin(uname){
+  document.getElementById('loginUser').value = uname;
+  document.getElementById('loginPass').focus();
+}
+
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(!u||!p){ document.getElementById('loginErr').textContent='Enter username and password.'; return; }
+  const users = getUsers();
+  const found = users.find(x=>x.username.toLowerCase()===u.toLowerCase());
+  if(!found){ document.getElementById('loginErr').textContent='Account not found. Please sign up.'; return; }
+  if(found.password!==p){ document.getElementById('loginErr').textContent='Incorrect password.'; return; }
+  document.getElementById('loginErr').textContent='';
+  loginSuccess(found);
+}
+
+function doSignup(){
+  const name = document.getElementById('signupName').value.trim();
+  const u = document.getElementById('signupUser').value.trim();
+  const p = document.getElementById('signupPass').value;
+  const err = document.getElementById('signupErr');
+  if(!name||!u||!p){ err.textContent='All fields required.'; return; }
+  if(p.length<4){ err.textContent='Password must be at least 4 characters.'; return; }
+  const users = getUsers();
+  if(users.find(x=>x.username.toLowerCase()===u.toLowerCase())){ err.textContent='Username already exists.'; return; }
+  users.push({username:u,password:p,name});
+  saveUsers(users);
+  err.style.color='var(--green)';
+  err.textContent='Account created! Signing you in...';
+  setTimeout(()=>loginSuccess({username:u,name}),700);
+}
+
+function loginSuccess(user){
+  currentUser = user;
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('appScreen').classList.add('visible');
+  document.getElementById('headerUser').textContent = user.name||user.username;
+  document.getElementById('headerAvatar').textContent = (user.name||user.username).charAt(0).toUpperCase();
+  const now = new Date();
+  currentMonth = MONTHS[now.getMonth()];
+  document.getElementById('monthSel').value = currentMonth;
+  document.getElementById('trdate').value = today();
+  loadMonth();
+  renderAll();
+  showToast('Welcome, '+(user.name||user.username)+'!');
+}
+
+function doLogout(){
+  if(!confirm('Sign out?'))return;
+  saveAll();
+  currentUser=null;
+  state={};
+  document.getElementById('appScreen').classList.remove('visible');
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').textContent='';
+  renderSavedUsers();
+}
+
+/* ==========================================
+   PROFILE SETTINGS & DELETE ACCOUNT
+   ========================================== */
+function openProfile(){
+  const html = `<div class="g2">
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>Full Name</label>
+      <input type="text" id="prof_name" value="${currentUser.name || currentUser.username}" />
+    </div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>New Password</label>
+      <input type="password" id="prof_pass" placeholder="Leave blank to keep current" />
+    </div>
+  </div>
+  <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+    <button class="act-btn act-del" style="background:var(--red-l); padding:8px 14px; font-weight:700;" onclick="deleteAccount()">⚠️ Delete Account</button>
+  </div>`;
+
+  openModal('Profile Settings', html, () => {
+    const nName = document.getElementById('prof_name').value.trim();
+    const nPass = document.getElementById('prof_pass').value;
+
+    if (!nName) { showToast('Name is required'); return; }
+
+    const users = getUsers();
+    const idx = users.findIndex(u => u.username === currentUser.username);
+    
+    if (idx > -1) {
+      users[idx].name = nName;
+      
+      // Handle password change
+      if (nPass && nPass.length >= 4) {
+        users[idx].password = nPass;
+      } else if (nPass && nPass.length < 4) {
+        showToast('Password must be at least 4 characters');
+        return;
+      }
+
+      saveUsers(users);
+      currentUser.name = nName;
+      if (nPass) currentUser.password = nPass;
+
+      // Update UI
+      document.getElementById('headerUser').textContent = nName;
+      document.getElementById('headerAvatar').textContent = nName.charAt(0).toUpperCase();
+      
+      closeModal();
+      showToast('Profile successfully updated!');
+    }
+  });
+}
+
+function deleteAccount(){
+  if(!confirm('WARNING: Are you sure you want to permanently delete your account and ALL your financial data?')) return;
+  if(!confirm('Final Confirmation: Click OK to delete forever.')) return;
+
+  // 1. Remove user from saved list
+  const users = getUsers();
+  const filteredUsers = users.filter(u => u.username !== currentUser.username);
+  saveUsers(filteredUsers);
+
+  // 2. Erase all their financial data from local storage
+  MONTHS.forEach(m => {
+    localStorage.removeItem('fd_' + currentUser.username + '_' + m + '_2025');
+  });
+
+  // 3. Log them out and refresh interface
+  closeModal();
+  currentUser = null;
+  state = {};
+  document.getElementById('appScreen').classList.remove('visible');
+  document.getElementById('authScreen').style.display='flex';
+  renderSavedUsers();
+  showToast('Account deleted successfully.');
+}
+
+/* ============================================================
+   SECTION 42: STORAGE — LOAD / SAVE
+   ============================================================ */
+function uKey(){ return 'fd_'+currentUser.username+'_'+currentMonth+'_2025'; }
+
+function defaultState(){
+  return {
+    salary:60000, pct1:50, pct2:30, pct3:20,
+    expenses:[
+      {cat:'APT',    cost:13000,curr:'ntd',bucket:'b2',s1:100,s2:0,s3:0},
+      {cat:'PH',     cost:8000, curr:'php',bucket:'b1',s1:100,s2:0,s3:0},
+      {cat:'GROCERY',cost:5000, curr:'ntd',bucket:'b2',s1:100,s2:0,s3:0},
+      {cat:'CREDIT', cost:5000, curr:'ntd',bucket:'b2',s1:100,s2:0,s3:0},
+      {cat:'ATE KATH',cost:3000,curr:'ntd',bucket:'b1',s1:100,s2:0,s3:0},
+      {cat:'LOAD',   cost:500,  curr:'ntd',bucket:'b2',s1:100,s2:0,s3:0},
+      {cat:'VACATION',cost:8500,curr:'ntd',bucket:'b3',s1:30, s2:0,s3:70},
+    ],
+    track:[
+      {date:'2024-08-01',desc:'Grocery Run',  from:'Grocery',amount:2500,bucket:'b2'},
+      {date:'2024-08-05',desc:'Apartment Rent',from:'APT',   amount:5000,bucket:'b2'},
+    ],
+    collections:[
+      {name:'JOSH',    amount:5000, curr:'ntd',period:'AUG',   note:''},
+      {name:'JOSH',    amount:10000,curr:'ntd',period:'AUG',   note:'2nd'},
+      {name:'TITA SEY',amount:2000, curr:'ntd',period:'AUG',   note:''},
+      {name:'NEIL',    amount:7800, curr:'ntd',period:'50% AUG',note:''},
+      {name:'ATE KATH',amount:20000,curr:'ntd',period:'JULY',  note:''},
+      {name:'ME',      amount:13000,curr:'php',period:'JULY',  note:'Cash on hand'},
+      {name:'JOSEPH',  amount:5000, curr:'ntd',period:'JULY',  note:''},
+      {name:'ON HAND', amount:10000,curr:'ntd',period:'JULY',  note:'Cash reserve'},
+    ],
+    debts:[
+      {name:'ATE KATH',owed:20000,paid:5000, status:'partial'},
+      {name:'JOSH',    owed:15000,paid:5000, status:'partial'},
+    ],
+    bills:[
+      {name:'APT',   amount:13000,due:'5th', status:'paid',   note:'Rent'},
+      {name:'PH',    amount:8000, due:'10th',status:'paid',   note:'Family remittance'},
+      {name:'CREDIT',amount:5000, due:'15th',status:'pending',note:''},
+    ],
+    goals:[
+      {name:'Vacation Fund',  target:50000, saved:20000},
+      {name:'Emergency Fund', target:100000,saved:25350},
+    ],
+    wallets:[
+      {name:'BDO Bank',    type:'bank',   balance:3000, curr:'php'},
+      {name:'GCash',       type:'ewallet',balance:1500, curr:'php'},
+      {name:'Taiwan Bank', type:'bank',   balance:10000,curr:'ntd'},
+      {name:'Cash on Hand',type:'cash',   balance:5000, curr:'ntd'},
+    ],
+    notes:[],
+    nw:{cash:10000,savings:25000,debts:0},
+  };
+}
+
+function loadMonth(){
+  const raw = localStorage.getItem(uKey());
+  state = raw ? JSON.parse(raw) : defaultState();
+}
+
+function saveAll(){
+  if(!currentUser)return;
+  localStorage.setItem(uKey(),JSON.stringify(state));
+  showToast('Saved — '+currentMonth);
+}
+
+function resetMonth(){
+  if(!confirm('Reset all data for '+currentMonth+'?'))return;
+  state = defaultState();
+  renderAll();
+  saveAll();
+  showToast('Month reset');
+}
+
+/* ============================================================
+   SECTION 43: RATE & SALARY CONTROLS
+   ============================================================ */
+function onRateChange(){
+  ntdRate = parseFloat(document.getElementById('ntdRate').value)||1.72;
+  document.getElementById('ntdRate2').value = ntdRate;
+  document.getElementById('rateDisplay').textContent = ntdRate;
+  document.getElementById('rateDisplay2').textContent = ntdRate;
+  localStorage.setItem('fd_ntdrate',ntdRate);
+  renderAll();
+}
+
+function syncRate(){
+  ntdRate = parseFloat(document.getElementById('ntdRate2').value)||1.72;
+  document.getElementById('ntdRate').value = ntdRate;
+  document.getElementById('rateDisplay').textContent = ntdRate;
+  document.getElementById('rateDisplay2').textContent = ntdRate;
+  localStorage.setItem('fd_ntdrate',ntdRate);
+  renderAll();
+}
+
+function toggleSalaryEdit(show){
+  document.getElementById('salaryDisplayArea').style.display = show?'none':'block';
+  document.getElementById('salaryEditArea').style.display = show?'block':'none';
+  if(show) document.getElementById('salaryInput').value = state.salary||60000;
+}
+
+function confirmSalary(){
+  const v = document.getElementById('salaryInput').value;
+  if(v===''||isNaN(parseFloat(v))){ showToast('Enter a valid amount'); return; }
+  state.salary = parseFloat(v);
+  toggleSalaryEdit(false);
+  renderAll();
+  showToast('Salary updated');
+}
+
+function onPctChange(){
+  const p1 = parseFloat(document.getElementById('pct1').value)||0;
+  const p2 = parseFloat(document.getElementById('pct2').value)||0;
+  const p3 = parseFloat(document.getElementById('pct3').value)||0;
+  const total = p1+p2+p3;
+  document.getElementById('pctTotalDisplay').textContent = 'Total: '+total+'%';
+  document.getElementById('pctWarning').style.display = total!==100?'block':'none';
+  if(total===100){
+    state.pct1=p1; state.pct2=p2; state.pct3=p3;
+    renderAll();
+  }
+}
+
+/* ============================================================
+   SECTION 44: BUCKET CALCULATION
+   ============================================================ */
+function calcBuckets(){
+  const sal = state.salary||0;
+  const p1 = (state.pct1||50)/100;
+  const p2 = (state.pct2||30)/100;
+  const p3 = (state.pct3||20)/100;
+  const b1 = sal*p1, b2 = sal*p2, b3 = sal*p3;
+  let u1=0, u2=0, u3=0;
+  (state.expenses||[]).forEach(e=>{
+    const ntd = toNTD(e.cost,e.curr);
+    u1 += ntd*(e.s1||0)/100;
+    u2 += ntd*(e.s2||0)/100;
+    u3 += ntd*(e.s3||0)/100;
+  });
+  (state.track||[]).forEach(t=>{
+    if(t.bucket==='b1') u1+=t.amount;
+    if(t.bucket==='b2') u2+=t.amount;
+    if(t.bucket==='b3') u3+=t.amount;
+  });
+  return {
+    b1,b2,b3, u1,u2,u3,
+    r1:b1-u1, r2:b2-u2, r3:b3-u3,
+    p1:state.pct1||50, p2:state.pct2||30, p3:state.pct3||20
+  };
+}
+
+/* ============================================================
+   SECTION 45: RENDER OVERVIEW
+   ============================================================ */
+function renderOverview(){
+  const C = calcBuckets();
+  const sal = state.salary||0;
+  const totExp = C.u1+C.u2+C.u3;
+  const totRecv = (state.collections||[]).reduce((s,c)=>s+toNTD(c.amount,c.curr),0);
+  const rem = sal - totExp;
+
+  document.getElementById('ov-salary').textContent = fmtNTD(sal);
+  document.getElementById('ov-recv').textContent   = fmtNTD(totRecv);
+  document.getElementById('ov-avail').textContent  = fmtNTD(sal+totRecv);
+  document.getElementById('ov-exp').textContent    = fmtNTD(totExp);
+  const remEl = document.getElementById('ov-rem');
+  remEl.textContent = rem<0?'-'+fmtNTD(Math.abs(rem)):fmtNTD(rem);
+  remEl.className = 'kpi-val'+(rem<0?' neg':'');
+
+  const pct=(u,b)=>b>0?Math.min(100,u/b*100):0;
+  document.getElementById('ov-b1-badge').textContent = C.p1+'% SAVINGS & FAMILY';
+  document.getElementById('ov-b2-badge').textContent = C.p2+'% FIXED NEEDS';
+  document.getElementById('ov-b3-badge').textContent = C.p3+'% RESERVE & WANTS';
+  document.getElementById('ov-d1').textContent = fmtNTD(C.b1);
+  document.getElementById('ov-d2').textContent = fmtNTD(C.b2);
+  document.getElementById('ov-d3').textContent = fmtNTD(C.b3);
+  document.getElementById('ov-r1').innerHTML = remHtml(C.r1,'Remaining');
+  document.getElementById('ov-r2').innerHTML = remHtml(C.r2,'Remaining');
+  document.getElementById('ov-r3').innerHTML = remHtml(C.r3,'Remaining');
+  document.getElementById('ov-p1').style.width = pct(C.u1,C.b1).toFixed(1)+'%';
+  document.getElementById('ov-p2').style.width = pct(C.u2,C.b2).toFixed(1)+'%';
+  document.getElementById('ov-p3').style.width = pct(C.u3,C.b3).toFixed(1)+'%';
+
+  // Cash flow table
+  const cfData = [
+    ['Salary (NTD)', fmtNTD(sal), false],
+    ['Pending Collections', fmtNTD(totRecv), false],
+    ['Total Available', fmtNTD(sal+totRecv), false],
+    ['Total Expenses', fmtNTD(totExp), false],
+    ['Savings Allocated', fmtNTD(C.u1), false],
+    ['Remaining Balance', rem<0?'-'+fmtNTD(Math.abs(rem)):fmtNTD(rem), true],
+  ];
+  document.getElementById('cashFlowBody').innerHTML = cfData.map((r,i)=>{
+    const last=i===cfData.length-1;
+    const col = last&&rem<0?'color:var(--red);':'color:var(--text);';
+    return `<tr style="${last?'font-weight:800;':''}">
+      <td style="color:var(--text2);font-size:0.82rem;padding:8px 6px;">${r[0]}</td>
+      <td style="text-align:right;font-size:0.84rem;font-weight:${last?800:600};${col}padding:8px 6px;">${r[1]}</td>
+    </tr>`;
+  }).join('');
+
+  // Analysis
+  const rows2=[
+    ['Savings & Family', C.p1+'%', C.b1, C.u1, 'pf-green'],
+    ['Fixed Needs', C.p2+'%', C.b2, C.u2, 'pf-blue'],
+    ['Reserve & Wants', C.p3+'%', C.b3, C.u3, 'pf-orange'],
+  ];
+  document.getElementById('analysisBody').innerHTML = rows2.map(r=>{
+    const p2 = r[2]>0?Math.min(100,(r[3]/r[2]*100)):0;
+    return `<div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:0.82rem;font-weight:700;">${r[0]} <span style="color:var(--text3);font-weight:600;font-size:0.72rem;">${r[1]}</span></span>
+        <span style="font-size:0.75rem;color:var(--text2);">${fmtNTD(r[3])} / ${fmtNTD(r[2])}</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill ${r[4]}" style="width:${p2.toFixed(1)}%"></div></div>
+      <div style="font-size:0.7rem;color:var(--text3);margin-top:3px;">${p2.toFixed(1)}% used</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   SECTION 46: RENDER BUDGET
+   ============================================================ */
+function renderBudget(){
+  const C = calcBuckets();
+  const pct=(u,b)=>b>0?Math.min(100,u/b*100):0;
+
+  document.getElementById('salaryDisplay').textContent = fmtNTD(state.salary||0);
+  document.getElementById('pct1').value = state.pct1||50;
+  document.getElementById('pct2').value = state.pct2||30;
+  document.getElementById('pct3').value = state.pct3||20;
+  document.getElementById('pctTotalDisplay').textContent = 'Total: '+((state.pct1||50)+(state.pct2||30)+(state.pct3||20))+'%';
+
+  document.getElementById('bd1').textContent = fmtNTD(C.b1);
+  document.getElementById('bd2').textContent = fmtNTD(C.b2);
+  document.getElementById('bd3').textContent = fmtNTD(C.b3);
+  document.getElementById('bd1r').innerHTML = remHtml(C.r1,'Remaining');
+  document.getElementById('bd2r').innerHTML = remHtml(C.r2,'Remaining');
+  document.getElementById('bd3r').innerHTML = remHtml(C.r3,'Remaining');
+  document.getElementById('bdp1').style.width = pct(C.u1,C.b1).toFixed(1)+'%';
+  document.getElementById('bdp2').style.width = pct(C.u2,C.b2).toFixed(1)+'%';
+  document.getElementById('bdp3').style.width = pct(C.u3,C.b3).toFixed(1)+'%';
+
+  // Status table
+  const bucketBudget = {b1:C.b1,b2:C.b2,b3:C.b3};
+  const cats = {};
+  (state.expenses||[]).forEach(e=>{
+    const ntd = toNTD(e.cost,e.curr);
+    const key = e.cat+'_'+e.bucket;
+    if(!cats[key]) cats[key]={cat:e.cat,bucket:e.bucket,used:0};
+    cats[key].used += ntd;
+  });
+  const bl={b1:`<span class="badge badge-green">${C.p1}% Savings</span>`,b2:`<span class="badge badge-blue">${C.p2}% Needs</span>`,b3:`<span class="badge badge-orange">${C.p3}% Wants</span>`};
+  document.getElementById('budgetStatusBody').innerHTML = Object.values(cats).map(v=>{
+    const bgt = bucketBudget[v.bucket]||0;
+    const r2 = bgt - v.used;
+    return `<tr>
+      <td><strong>${v.cat}</strong></td>
+      <td>${bl[v.bucket]||''}</td>
+      <td>${fmtNTD(bgt)}</td>
+      <td>${fmtNTD(v.used)}</td>
+      <td style="font-weight:700;color:${r2<0?'var(--red)':'var(--green)'};">${r2<0?'-'+fmtNTD(Math.abs(r2)):fmtNTD(r2)}</td>
+      <td>${r2<0?'<span class="badge badge-red">Exceeded</span>':'<span class="badge badge-green">OK</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============================================================
+   SECTION 47: RENDER EXPENSES
+   ============================================================ */
+function renderExpenses(){
+  const bl={b1:'Savings',b2:'Needs',b3:'Wants'};
+  const blBadge={b1:'badge-green',b2:'badge-blue',b3:'badge-orange'};
+  let totNTD=0,totPHP=0;
+
+  document.getElementById('expBody').innerHTML=(state.expenses||[]).map((e,i)=>{
+    const ntd=toNTD(e.cost,e.curr); const php=toPHP(e.cost,e.curr);
+    totNTD+=ntd; totPHP+=php;
+    const splitTxt=`${e.s1||100}%B1 / ${e.s2||0}%B2 / ${e.s3||0}%B3`;
+    return `<tr>
+      <td><strong>${e.cat}</strong></td>
+      <td>${fmtNTD(ntd)}</td>
+      <td>${fmtPHP(php)}</td>
+      <td><span class="badge ${blBadge[e.bucket]||'badge-gray'}">${bl[e.bucket]||e.bucket}</span></td>
+      <td class="small">${splitTxt}</td>
+      <td>
+        <button class="act-btn act-edit" onclick="editExpense(${i})">Edit</button>
+        <button class="act-btn act-del" onclick="delItem('expenses',${i})">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('expTotNTD').textContent=fmtNTD(totNTD);
+  document.getElementById('expTotPHP').textContent=fmtPHP(totPHP);
+
+  // Track
+  let trackTot=0;
+  document.getElementById('trackBody').innerHTML=(state.track||[]).map((t,i)=>{
+    trackTot+=t.amount;
+    const blB={b1:'badge-green',b2:'badge-blue',b3:'badge-orange'};
+    return `<tr>
+      <td class="small">${t.date||'—'}</td>
+      <td>${t.desc}</td>
+      <td><strong>${t.from}</strong></td>
+      <td>${fmtNTD(t.amount)}</td>
+      <td><span class="badge ${blB[t.bucket]||'badge-gray'}">${bl[t.bucket]||t.bucket}</span></td>
+      <td>
+        <button class="act-btn act-edit" onclick="editTrack(${i})">Edit</button>
+        <button class="act-btn act-del" onclick="delItem('track',${i})">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('trackTot').textContent=fmtNTD(trackTot);
+}
+
+/* ============================================================
+   SECTION 48: RENDER COLLECTIONS & DEBTS
+   ============================================================ */
+function renderCollections(){
+  let totNTD=0,totPHP=0;
+  document.getElementById('collBody').innerHTML=(state.collections||[]).map((c,i)=>{
+    const ntd=toNTD(c.amount,c.curr); const php=toPHP(c.amount,c.curr);
+    totNTD+=ntd; totPHP+=php;
+    const cl=c.curr==='ntd'?'<span class="badge badge-gray">NTD</span>':'<span class="badge badge-purple">PHP</span>';
+    return `<tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.curr==='ntd'?fmtNTD(c.amount):fmtPHP(c.amount)}</td>
+      <td>${cl}</td>
+      <td>${fmtPHP(php)}</td>
+      <td><span class="badge badge-yellow">${c.period||'—'}</span></td>
+      <td class="small">${c.note||'—'}</td>
+      <td>
+        <button class="act-btn act-edit" onclick="editColl(${i})">Edit</button>
+        <button class="act-btn act-del" onclick="delItem('collections',${i})">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('collTotNTD').textContent=fmtNTD(totNTD);
+  document.getElementById('collTotPHP').textContent=fmtPHP(totPHP);
+
+  // Debts
+  const statusSel=(val,idx)=>`<select class="status-sel ss-${val}" onchange="updateDebtStatus(${idx},this)">
+    <option value="pending" ${val==='pending'?'selected':''}>Pending</option>
+    <option value="partial" ${val==='partial'?'selected':''}>Partial</option>
+    <option value="paid"    ${val==='paid'?'selected':''}>Paid</option>
+  </select>`;
+  let dOwed=0,dPaid=0,dBal=0;
+  document.getElementById('debtBody').innerHTML=(state.debts||[]).map((d,i)=>{
+    const bal=d.owed-d.paid; dOwed+=d.owed; dPaid+=d.paid; dBal+=bal;
+    return `<tr>
+      <td><strong>${d.name}</strong></td>
+      <td>${fmtNTD(d.owed)}</td>
+      <td style="color:var(--green);font-weight:700;">${fmtNTD(d.paid)}</td>
+      <td style="font-weight:700;color:${bal>0?'var(--orange)':'var(--green)'};">${fmtNTD(bal)}</td>
+      <td>${statusSel(d.status||'pending',i)}</td>
+      <td>
+        <button class="act-btn act-edit" onclick="editDebt(${i})">Edit</button>
+        <button class="act-btn act-del" onclick="delItem('debts',${i})">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('debtTotOwed').textContent=fmtNTD(dOwed);
+  document.getElementById('debtTotPaid').textContent=fmtNTD(dPaid);
+  document.getElementById('debtTotBal').textContent=fmtNTD(dBal);
+}
+
+/* ============================================================
+   SECTION 49: RENDER BILLS
+   ============================================================ */
+function renderBills(){
+  const ssClass={paid:'ss-paid',pending:'ss-pending',overdue:'ss-overdue'};
+  document.getElementById('billBody').innerHTML=(state.bills||[]).map((b,i)=>{
+    const sel=`<select class="status-sel ${ssClass[b.status]||'ss-pending'}" onchange="updateBillStatus(${i},this)">
+      <option value="paid"    ${b.status==='paid'?'selected':''}>Paid</option>
+      <option value="pending" ${b.status==='pending'?'selected':''}>Pending</option>
+      <option value="overdue" ${b.status==='overdue'?'selected':''}>Overdue</option>
+    </select>`;
+    return `<tr>
+      <td><strong>${b.name}</strong></td>
+      <td>${fmtNTD(b.amount)}</td>
+      <td style="font-weight:700;">${b.due}</td>
+      <td>${sel}</td>
+      <td class="small">${b.note||'—'}</td>
+      <td>
+        <button class="act-btn act-edit" onclick="editBill(${i})">Edit</button>
+        <button class="act-btn act-del" onclick="delItem('bills',${i})">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============================================================
+   SECTION 50: RENDER GOALS
+   ============================================================ */
+function renderGoals(){
+  const pfcls=p=>p>=100?'pf-green':p>=60?'pf-blue':'pf-orange';
+  document.getElementById('goalsBody').innerHTML=(state.goals||[]).map((g,i)=>{
+    const pct=g.target>0?Math.min(100,(g.saved/g.target*100)):0;
+    const rem=g.target-g.saved;
+    return `<div class="goal-item">
+      <div class="goal-head">
+        <div>
+          <div class="goal-name">${g.name}</div>
+          <div class="goal-meta">${fmtNTD(g.saved)} saved of ${fmtNTD(g.target)} — ${fmtNTD(Math.max(0,rem))} remaining</div>
+        </div>
+        <div class="goal-actions">
+          <button class="act-btn act-edit" onclick="editGoal(${i})">Edit</button>
+          <button class="act-btn act-del" onclick="delItem('goals',${i})">Del</button>
+        </div>
+      </div>
+      <div class="prog-track"><div class="prog-fill ${pfcls(pct)}" style="width:${pct.toFixed(1)}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3);margin-top:4px;">
+        <span>${pct.toFixed(1)}% complete</span>
+        <span>${rem<0?'<span style="color:var(--red)">Goal reached! +'+fmtNTD(Math.abs(rem))+'</span>':''}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   SECTION 51: RENDER ACCOUNTS / WALLETS
+   ============================================================ */
+function renderAccounts(){
+  const grid=document.getElementById('walletsGrid');
+  let total=0;
+  grid.innerHTML=(state.wallets||[]).map((w,i)=>{
+    const ntd=toNTD(w.balance,w.curr);
+    total+=ntd;
+    const col=WALLET_COLORS[w.type]||'#9298b0';
+    const typeLabel={bank:'Bank Account',ewallet:'E-Wallet',cash:'Cash',crypto:'Crypto',other:'Other'}[w.type]||w.type;
+    return `<div class="wallet-card">
+      <div class="wallet-icon" style="background:${col}20;color:${col};">${w.name.charAt(0).toUpperCase()}</div>
+      <div class="wallet-info">
+        <div class="wallet-name">${w.name}</div>
+        <div class="wallet-type">${typeLabel}</div>
+        <div class="wallet-amount">${w.curr==='ntd'?fmtNTD(w.balance):fmtPHP(w.balance)} <span class="small">${w.curr==='ntd'?'≈'+fmtPHP(toPHP(w.balance,'ntd')):'≈'+fmtNTD(toNTD(w.balance,'php'))}</span></div>
+      </div>
+      <div class="wallet-actions">
+        <button class="act-btn act-edit" onclick="editWallet(${i})">Edit</button>
+        <button class="act-btn act-del" onclick="delItem('wallets',${i})">Del</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('totalWalletDisplay').textContent='Total: '+fmtNTD(total);
+}
+
+/* ============================================================
+   SECTION 52: RENDER NET WORTH
+   ============================================================ */
+function renderNW(){
+  const nw=state.nw||{cash:0,savings:0,debts:0};
+  document.getElementById('nwCash').value=nw.cash;
+  document.getElementById('nwSavings').value=nw.savings;
+  document.getElementById('nwDebts').value=nw.debts;
+  const recv=(state.collections||[]).reduce((s,c)=>s+toNTD(c.amount,c.curr),0);
+  const net=nw.cash+nw.savings+recv-nw.debts;
+  document.getElementById('nwSummary').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      ${[
+        ['Cash On Hand', fmtNTD(nw.cash), true],
+        ['Total Savings', fmtNTD(nw.savings), true],
+        ['Amount Receivable', fmtNTD(recv), true],
+        ['Outstanding Debts', '-'+fmtNTD(nw.debts), false],
+      ].map(r=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">
+        <span style="color:var(--text2);">${r[0]}</span>
+        <span style="font-weight:700;color:${r[1].startsWith('-')?'var(--red)':'var(--green)'};">${r[1]}</span>
+      </div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding:12px 0 0;font-size:1rem;font-weight:800;">
+        <span>Net Worth</span>
+        <span style="color:${net>=0?'var(--green)':'var(--red)'};">${net<0?'-'+fmtNTD(Math.abs(net)):fmtNTD(net)}</span>
+      </div>
+      <div style="font-size:0.72rem;color:var(--text3);margin-top:8px;background:var(--surface2);border-radius:6px;padding:8px;">
+        Net Worth = Cash + Savings + Receivables - Debts
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   SECTION 53: RENDER COMPARISON
+   ============================================================ */
+function renderComparison(){
+  const allMonths=MONTHS.filter(m=>localStorage.getItem('fd_'+currentUser.username+'_'+m+'_2025')!==null);
+  if(allMonths.length===0){
+    document.getElementById('compTable').innerHTML='<p style="color:var(--text3);font-size:0.82rem;padding:8px 0;">No monthly data yet. Save a month first.</p>';
+    return;
+  }
+  const catSet=new Set();
+  const mData={};
+  allMonths.forEach(m=>{
+    const s=JSON.parse(localStorage.getItem('fd_'+currentUser.username+'_'+m+'_2025'));
+    mData[m]=s;
+    (s.expenses||[]).forEach(e=>catSet.add(e.cat));
+  });
+  const cats=[...catSet];
+  const hdr=`<tr><th>Category</th>${allMonths.map(m=>`<th><span class="comp-month-badge">${m.substr(0,3)}</span></th>`).join('')}<th>Action</th></tr>`;
+  const rows=cats.map(cat=>{
+    const cells=allMonths.map(m=>{
+      const s=mData[m]; let tot=0;
+      (s.expenses||[]).forEach(e=>{ if(e.cat===cat) tot+=toNTD(e.cost,e.curr); });
+      return `<td>${tot>0?fmtNTD(tot):'—'}</td>`;
+    }).join('');
+    return `<tr><td><strong>${cat}</strong></td>${cells}<td>
+      <button class="act-btn act-del" onclick="delCompMonth('${cat}')">Del Row</button>
+    </td></tr>`;
+  });
+  const totCells=allMonths.map(m=>{
+    const s=mData[m]; let tot=0;
+    (s.expenses||[]).forEach(e=>tot+=toNTD(e.cost,e.curr));
+    return `<td style="font-weight:800;">${fmtNTD(tot)}</td>`;
+  }).join('');
+  // month delete row
+  const mDel=`<tr style="background:var(--surface2);"><td class="small">Delete Month</td>${allMonths.map(m=>`<td><button class="act-btn act-del" onclick="delMonthData('${m}')">Del</button></td>`).join('')}<td></td></tr>`;
+  document.getElementById('compTable').innerHTML=`<div class="tbl-wrap"><table><thead>${hdr}</thead><tbody>${rows.join('')}<tr style="font-weight:800;border-top:2px solid var(--border);background:var(--surface2);"><td>Total</td>${totCells}<td></td></tr>${mDel}</tbody></table></div>`;
+}
+
+function delMonthData(m){
+  if(!confirm('Delete all data for '+m+'?'))return;
+  localStorage.removeItem('fd_'+currentUser.username+'_'+m+'_2025');
+  renderComparison();
+  showToast('Deleted: '+m);
+}
+
+function delCompMonth(cat){
+  if(!confirm('Remove category "'+cat+'" from this month?'))return;
+  state.expenses=state.expenses.filter(e=>e.cat!==cat);
+  renderAll();
+  showToast('Category removed');
+}
+
+/* ============================================================
+   SECTION 54: RENDER NOTES
+   ============================================================ */
+function renderNotes(){
+  const typeColor={general:'note-general',reminder:'note-reminder',expense:'note-expense'};
+  const typeBadge={general:'badge-purple',reminder:'badge-yellow',expense:'badge-orange'};
+  document.getElementById('notesBody').innerHTML=(state.notes||[]).length===0
+    ?'<p style="color:var(--text3);font-size:0.82rem;">No notes yet. Add a note below.</p>'
+    :(state.notes||[]).map((n,i)=>`
+    <div class="note-item ${typeColor[n.type]||'note-general'}">
+      <div class="note-head">
+        <div>
+          <div class="note-title">${n.title} <span class="badge ${typeBadge[n.type]||'badge-gray'}">${n.type}</span></div>
+          <div class="note-date">${n.date||'—'}</div>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button class="act-btn act-edit" onclick="editNote(${i})">Edit</button>
+          <button class="act-btn act-del" onclick="delItem('notes',${i})">Del</button>
+        </div>
+      </div>
+      <div class="note-body">${n.body||''}</div>
+      ${n.amount?`<div class="note-amount">Amount: ${fmtNTD(n.amount)}</div>`:''}
+      ${n.location?`<div class="note-location">Where: ${n.location}</div>`:''}
+    </div>`).join('');
+}
+
+/* ============================================================
+   SECTION 55: ADD FUNCTIONS
+   ============================================================ */
+function addExpense(){
+  const cat=document.getElementById('ecat').value.trim().toUpperCase();
+  const cost=parseFloat(document.getElementById('ecost').value)||0;
+  const curr=document.getElementById('ecurr').value;
+  const bucket=document.getElementById('ebucket').value;
+  const s1=parseFloat(document.getElementById('esplit1').value)||0;
+  const s2=parseFloat(document.getElementById('esplit2').value)||0;
+  const s3=parseFloat(document.getElementById('esplit3').value)||0;
+  if(!cat||cost<=0){showToast('Enter category and amount');return;}
+  if(Math.round(s1+s2+s3)!==100){showToast('Split percentages must total 100');return;}
+  state.expenses.push({cat,cost,curr,bucket,s1,s2,s3});
+  clearF(['ecat','ecost']);
+  renderAll(); showToast('Expense added');
+}
+
+function addTrack(){
+  const date=document.getElementById('trdate').value;
+  const desc=document.getElementById('trdesc').value.trim();
+  const from=document.getElementById('trfrom').value.trim();
+  const amount=parseFloat(document.getElementById('tramount').value)||0;
+  const bucket=document.getElementById('trbucket').value;
+  if(!desc||amount<=0){showToast('Enter description and amount');return;}
+  state.track.push({date,desc,from,amount,bucket});
+  clearF(['trdesc','trfrom','tramount']);
+  renderAll(); showToast('Transaction tracked');
+}
+
+function addColl(){
+  const name=document.getElementById('cname').value.trim().toUpperCase();
+  const amount=parseFloat(document.getElementById('camount').value)||0;
+  const curr=document.getElementById('ccurr').value;
+  const period=document.getElementById('cperiod').value.trim().toUpperCase();
+  const note=document.getElementById('cnote').value.trim();
+  if(!name||amount<=0){showToast('Enter name and amount');return;}
+  state.collections.push({name,amount,curr,period,note});
+  clearF(['cname','camount','cperiod','cnote']);
+  renderAll(); showToast('Collection entry added');
+}
+
+function addDebt(){
+  const name=document.getElementById('dname').value.trim().toUpperCase();
+  const owed=parseFloat(document.getElementById('dowed').value)||0;
+  const paid=parseFloat(document.getElementById('dpaid').value)||0;
+  const status=document.getElementById('dstatus').value;
+  if(!name||owed<=0){showToast('Enter name and amount');return;}
+  state.debts.push({name,owed,paid,status});
+  clearF(['dname','dowed','dpaid']);
+  renderAll(); showToast('Debt record added');
+}
+
+function addBill(){
+  const name=document.getElementById('bname').value.trim();
+  const amount=parseFloat(document.getElementById('bamount').value)||0;
+  const due=document.getElementById('bdue').value.trim();
+  const status=document.getElementById('bstatus').value;
+  const note=document.getElementById('bnote').value.trim();
+  if(!name||amount<=0){showToast('Enter name and amount');return;}
+  state.bills.push({name,amount,due,status,note});
+  clearF(['bname','bamount','bdue','bnote']);
+  renderAll(); showToast('Bill added');
+}
+
+function addGoal(){
+  const name=document.getElementById('glname').value.trim();
+  const target=parseFloat(document.getElementById('gltarget').value)||0;
+  const saved=parseFloat(document.getElementById('glsaved').value)||0;
+  if(!name||target<=0){showToast('Enter goal name and target');return;}
+  state.goals.push({name,target,saved});
+  clearF(['glname','gltarget','glsaved']);
+  renderAll(); showToast('Goal added');
+}
+
+function addWallet(){
+  const name=document.getElementById('wname').value.trim();
+  const type=document.getElementById('wtype').value;
+  const balance=parseFloat(document.getElementById('wbalance').value)||0;
+  const curr=document.getElementById('wcurr').value;
+  if(!name){showToast('Enter account name');return;}
+  state.wallets.push({name,type,balance,curr});
+  clearF(['wname','wbalance']);
+  renderAll(); showToast('Account added');
+}
+
+function addNote(){
+  const title=document.getElementById('ntitle').value.trim();
+  const type=document.getElementById('ntype').value;
+  const amount=parseFloat(document.getElementById('namount').value)||0;
+  const location=document.getElementById('nlocation').value.trim();
+  const body=document.getElementById('nbody').value.trim();
+  if(!title){showToast('Enter a title for the note');return;}
+  state.notes.unshift({title,type,amount,location,body,date:today()});
+  clearF(['ntitle','namount','nlocation','nbody']);
+  renderAll(); showToast('Note added');
+}
+
+/* ============================================================
+   SECTION 56: DELETE GENERIC
+   ============================================================ */
+function delItem(arr,i){
+  if(!confirm('Delete this entry?'))return;
+  state[arr].splice(i,1);
+  renderAll();
+  showToast('Deleted');
+}
+
+/* ============================================================
+   SECTION 57: STATUS UPDATE FUNCTIONS
+   ============================================================ */
+function updateBillStatus(i,sel){
+  state.bills[i].status=sel.value;
+  sel.className='status-sel ss-'+sel.value;
+  showToast('Status updated');
+}
+
+function updateDebtStatus(i,sel){
+  state.debts[i].status=sel.value;
+  sel.className='status-sel ss-'+sel.value;
+  showToast('Status updated');
+}
+
+function saveNW(){
+  state.nw={
+    cash:parseFloat(document.getElementById('nwCash').value)||0,
+    savings:parseFloat(document.getElementById('nwSavings').value)||0,
+    debts:parseFloat(document.getElementById('nwDebts').value)||0
+  };
+}
+
+/* ============================================================
+   SECTION 58: MODAL EDIT SYSTEM (Unified)
+   ============================================================ */
+function openModal(title, fieldsHtml, saveFn){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = fieldsHtml;
+  modalSaveFn = saveFn;
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('editModal').classList.remove('open');
+  modalSaveFn = null;
+}
+
+function saveModal(){
+  if(modalSaveFn) modalSaveFn();
+}
+
+function mInput(id,label,val,type='text'){
+  return `<div class="form-group" style="margin-bottom:10px;">
+    <label>${label}</label>
+    <input type="${type}" id="m_${id}" value="${val||''}" class="${type==='text'||type==='number'?'':''}"/>
+  </div>`;
+}
+
+function mSelect(id,label,options,selected){
+  const opts=options.map(o=>`<option value="${o.v}" ${selected===o.v?'selected':''}>${o.l}</option>`).join('');
+  return `<div class="form-group" style="margin-bottom:10px;"><label>${label}</label><select id="m_${id}">${opts}</select></div>`;
+}
+
+function gv(id){ const el=document.getElementById('m_'+id); return el?el.value:''; }
+function gvn(id){ return parseFloat(gv(id))||0; }
+
+/* ============================================================
+   SECTION 59: INDIVIDUAL EDIT FUNCTIONS (Using Modal)
+   ============================================================ */
+function editExpense(i){
+  const e=state.expenses[i];
+  const html=`<div class="g2">
+    ${mInput('cat','Category',e.cat)}
+    ${mInput('cost','Amount',e.cost,'number')}
+    ${mSelect('curr','Currency',[{v:'ntd',l:'NTD'},{v:'php',l:'PHP'}],e.curr)}
+    ${mSelect('bucket','Primary Bucket',[{v:'b1',l:'Savings B1'},{v:'b2',l:'Needs B2'},{v:'b3',l:'Wants B3'}],e.bucket)}
+    ${mInput('s1','B1 Split %',e.s1||100,'number')}
+    ${mInput('s2','B2 Split %',e.s2||0,'number')}
+    ${mInput('s3','B3 Split %',e.s3||0,'number')}
+  </div>`;
+  openModal('Edit Expense — '+e.cat, html, ()=>{
+    const s1=gvn('s1'),s2=gvn('s2'),s3=gvn('s3');
+    if(Math.round(s1+s2+s3)!==100){showToast('Split must total 100');return;}
+    state.expenses[i]={cat:gv('cat').toUpperCase(),cost:gvn('cost'),curr:gv('curr'),bucket:gv('bucket'),s1,s2,s3};
+    closeModal(); renderAll(); showToast('Updated');
+  });
+}
+
+function editTrack(i){
+  const t=state.track[i];
+  const html=`<div class="g2">
+    ${mInput('date','Date',t.date,'date')}
+    ${mInput('desc','Description',t.desc)}
+    ${mInput('from','Spent From',t.from)}
+    ${mInput('amount','Amount (NTD)',t.amount,'number')}
+    ${mSelect('bucket','Bucket',[{v:'b1',l:'Savings B1'},{v:'b2',l:'Needs B2'},{v:'b3',l:'Wants B3'}],t.bucket)}
+  </div>`;
+  openModal('Edit Tracked Expense',html,()=>{
+    state.track[i]={date:gv('date'),desc:gv('desc'),from:gv('from'),amount:gvn('amount'),bucket:gv('bucket')};
+    closeModal(); renderAll(); showToast('Updated');
+  });
+}
+
+function editColl(i){
+  const c=state.collections[i];
+  const html=`<div class="g2">
+    ${mInput('name','Name',c.name)}
+    ${mInput('amount','Amount',c.amount,'number')}
+    ${mSelect('curr','Currency',[{v:'ntd',l:'NTD'},{v:'php',l:'PHP'}],c.curr)}
+    ${mInput('period','Period',c.period)}
+    ${mInput('note','Note',c.note)}
+  </div>`;
+  openModal('Edit Collection — '+c.name,html,()=>{
+    state.collections[i]={name:gv('name').toUpperCase(),amount:gvn('amount'),curr:gv('curr'),period:gv('period').toUpperCase(),note:gv('note')};
+    closeModal(); renderAll(); showToast('Updated');
+  });
+}
+
+function editDebt(i){
+  const d=state.debts[i];
+  const html=`<div class="g2">
+    ${mInput('name','Name',d.name)}
+    ${mInput('owed','Total Owed (NTD)',d.owed,'number')}
+    ${mInput('paid','Paid So Far (NTD)',d.paid,'number')}
+    ${mSelect('status','Status',[{v:'pending',l:'Pending'},{v:'partial',l:'Partial'},{v:'paid',l:'Paid'}],d.status||'pending')}
+  </div>`;
+  openModal('Edit Debt — '+d.name,html,()=>{
+    state.debts[i]={name:gv('name').toUpperCase(),owed:gvn('owed'),paid:gvn('paid'),status:gv('status')};
+    closeModal(); renderAll(); showToast('Updated');
+  });
+}
+
+function editBill(i){
+  const b=state.bills[i];
+  const html=`<div class="g2">
+    ${mInput('name','Name',b.name)}
+    ${mInput('amount','Amount (NTD)',b.amount,'number')}
+    ${mInput('due','Due Date',b.due)}
+    ${mSelect('status','Status',[{v:'paid',l:'Paid'},{v:'pending',l:'Pending'},{v:'overdue',l:'Overdue'}],b.status)}
+    ${mInput('note','Note',b.note)}
+  </div>`;
+  openModal('Edit Bill — '+b.name,html,()=>{
+    state.bills[i]={name:gv('name'),amount:gvn('amount'),due:gv('due'),status:gv('status'),note:gv('note')};
+    closeModal(); renderAll(); showToast('Updated');
+  });
+}
+
+function editGoal(i){
+  const g=state.goals[i];
+  const html=`<div class="g2">
+    ${mInput('name','Goal Name',g.name)}
+    ${mInput('target','Target (NTD)',g.target,'number')}
+    ${mInput('saved','Saved (NTD)',g.saved,'number')}
+  </div>`;
+  openModal('Edit Goal — '+g.name,html,()=>{
+    state.goals[i]={name:gv('name'),target:gvn('target'),saved:gvn('saved')};
+    closeModal(); renderAll(); showToast('Updated');
+  });
+}
+
+function editWallet(i){
+  const w=state.wallets[i];
+  const html=`<div class="g2">
+    ${mInput('name','Account Name',w.name)}
+    ${mSelect('type','Type',[{v:'bank',l:'Bank'},{v:'ewallet',l:'E-Wallet'},{v:'cash',l:'Cash'},{v:'crypto',l:'Crypto'},{v:'other',l:'Other'}],w.type)}
+    ${mInput('balance','Balance',w.balance,'number')}
+    ${mSelect('curr','Currency',[{v:'ntd',l:'NTD'},{v:'php',l:'PHP'}],w.curr)}
+  </div>`;
+  openModal('Edit Account — '+w.name,html,()=>{
+    state.wallets[i]={name:gv('name'),type:gv('type'),balance:gvn('balance'),curr:gv('curr')};
+    closeModal(); renderAll(); showToast('Updated');
+  });
+}
+
+function editNote(i){
+  const n=state.notes[i];
+  const html=`<div class="g2">
+    ${mInput('title','Title',n.title)}
+    ${mSelect('type','Type',[{v:'general',l:'General'},{v:'reminder',l:'Reminder'},{v:'expense',l:'Expense Note'}],n.type)}
+    ${mInput('amount','Amount (optional)',n.amount,'number')}
+    ${mInput('location','Where / Platform',n.location)}
+  </div>
+  <div class="form-group" style="margin-top:8px;">
+    <label>Note / Details</label>
+    <textarea id="m_body" rows="3" style="border:1.5px solid var(--border);border-radius:6px;padding:8px;font-size:0.82rem;width:100%;">${n.body||''}</textarea>
+  </div>`;
+  openModal('Edit Note',html,()=>{
+    state.notes[i]={...n,title:gv('title'),type:gv('type'),amount:gvn('amount'),location:gv('location'),body:document.getElementById('m_body').value};
+    closeModal(); renderAll(); showToast('Updated');
+  });
+}
+
+/* ============================================================
+   SECTION 60: TAB NAVIGATION
+   ============================================================ */
+function showTab(id, btn){
+  document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='comparison') renderComparison();
+}
+
+/* ============================================================
+   SECTION 61: MONTH SWITCHING
+   ============================================================ */
+function switchMonth(){
+  saveAll();
+  currentMonth=document.getElementById('monthSel').value;
+  loadMonth();
+  renderAll();
+  showToast('Loaded: '+currentMonth);
+}
+
+/* ============================================================
+   SECTION 62: RENDER ALL
+   ============================================================ */
+function renderAll(){
+  renderOverview();
+  renderBudget();
+  renderExpenses();
+  renderCollections();
+  renderBills();
+  renderGoals();
+  renderAccounts();
+  renderNW();
+  renderNotes();
+}
+
+/* ============================================================
+   SECTION 63: UTILITIES
+   ============================================================ */
+function clearF(ids){ ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); }
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// Close modal on overlay click
+document.getElementById('editModal').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+/* ============================================================
+   SECTION 64: INITIALIZATION
+   ============================================================ */
+document.addEventListener('DOMContentLoaded',()=>{
+  const saved=localStorage.getItem('fd_ntdrate');
+  if(saved) ntdRate=parseFloat(saved);
+  document.getElementById('ntdRate').value=ntdRate;
+  document.getElementById('ntdRate2').value=ntdRate;
+  document.getElementById('rateDisplay').textContent=ntdRate;
+  document.getElementById('rateDisplay2').textContent=ntdRate;
+  renderSavedUsers();
+});
+</script>
+</body>
+</html>
